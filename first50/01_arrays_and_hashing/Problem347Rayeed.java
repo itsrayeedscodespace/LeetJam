@@ -1,42 +1,41 @@
+import java.util.ArrayList;
 import java.util.HashMap;
-/**
- * Finds the k most frequent elements in the given array.
- *
- * Approach:
- *   - Use a HashMap to count the frequency of each element in the array.
- *   - Then, repeatedly find and remove the element with the highest frequency
- *     from the map, adding it to the result list until k elements have been found.
- *
- * Time Complexity: O(n * k)
- *   - Counting frequencies takes O(n).
- *   - Finding the max frequency element k times takes O(n) each time,
- *     leading to O(n * k) in total.
- *
- * Space Complexity: O(n)
- *   - The HashMap stores a count for each distinct number in the array.
- */
+import java.util.List;
+
+/** Frequency buckets give expected O(n) time and O(n) space. Ties may use any order. */
 public class Problem347Rayeed {
     public int[] topKFrequent(int[] nums, int k) {
-        int[] freqList = new int[k];
-        HashMap<Integer, Integer> map = new HashMap<>();
-        for (int num: nums) {
-            map.put(num, map.getOrDefault(num, 0) + 1);
+        HashMap<Integer, Integer> counts = new HashMap<>();
+        for (int num : nums) {
+            counts.put(num, counts.getOrDefault(num, 0) + 1);
         }
-        while (k != 0) {
-            int i = 0;
-            int max1 = Integer.MIN_VALUE;
-            int placeholder = 0;
-            while (i < nums.length) {
-                if (map.getOrDefault(nums[i], 0) > max1) {
-                    placeholder = nums[i];
-                    max1 = map.getOrDefault(nums[i], 0);
-                }
-                i++;
+        if (k < 0 || k > counts.size()) {
+            throw new IllegalArgumentException("k must not exceed the number of distinct values");
+        }
+        List<List<Integer>> buckets = new ArrayList<>(nums.length + 1);
+        for (int i = 0; i <= nums.length; i++) {
+            buckets.add(null);
+        }
+        for (var entry : counts.entrySet()) {
+            int frequency = entry.getValue();
+            if (buckets.get(frequency) == null) {
+                buckets.set(frequency, new ArrayList<>());
             }
-            int mapping = map.remove(placeholder);
-            freqList[k-1] = placeholder;
-            k--;
+            buckets.get(frequency).add(entry.getKey());
         }
-        return freqList;
+        int[] result = new int[k];
+        int used = 0;
+        for (int frequency = nums.length; frequency > 0 && used < k; frequency--) {
+            if (buckets.get(frequency) == null) {
+                continue;
+            }
+            for (int value : buckets.get(frequency)) {
+                result[used++] = value;
+                if (used == k) {
+                    return result;
+                }
+            }
+        }
+        return result;
     }
 }
